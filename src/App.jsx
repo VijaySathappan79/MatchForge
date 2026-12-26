@@ -73,7 +73,7 @@ export default function App() {
   });
 
   const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+    typeof window !== 'undefined' && window.innerWidth >= 1024 && getHistoryItems().length > 0
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
@@ -261,6 +261,9 @@ export default function App() {
           status: 'ready',
           progress: 100,
         });
+        if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+          setSidebarOpen(true);
+        }
         signalCompanion('upload', "Document ready. Let's run the check.", 4200);
         notify({
           type: 'success',
@@ -389,6 +392,9 @@ export default function App() {
       });
       setHistory(getHistoryItems());
       setActiveId(saved.id);
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+        setSidebarOpen(true);
+      }
       signalCompanion('success', 'Your evaluation is ready.', 4500);
     } catch (err) {
       signalCompanion('error', "Something needs attention. Let's fix it.", 4500);

@@ -685,46 +685,55 @@ export default function AiProviderBar({ resumeText, result, jdText = '', onNotif
               onClick={() => handleRunProvider(p)}
               disabled={Boolean(loadingId)}
               aria-pressed={isSelected}
-              className={`group relative flex min-h-[112px] flex-col justify-between border-b border-r border-swiss-grid p-3.5 text-left transition-colors duration-150 disabled:opacity-50 dark:border-swiss-darkGrid ${isSelected
-                ? 'bg-swiss-graphite text-white dark:bg-swiss-darkInk dark:text-swiss-darkCanvas'
-                : 'bg-swiss-white text-swiss-graphite hover:bg-swiss-tint dark:bg-swiss-darkSurface dark:text-swiss-darkInk dark:hover:bg-swiss-darkTint'
-                }`}
+              className={`group relative flex min-h-[112px] flex-col justify-between border-b border-r border-swiss-grid p-3.5 text-left transition-all duration-150 disabled:opacity-50 dark:border-swiss-darkGrid ${
+                isSelected
+                  ? 'bg-swiss-tint text-swiss-graphite shadow-[inset_0_0_0_1px_rgba(28,27,25,0.16)] dark:bg-[#232326] dark:text-swiss-darkInk dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]'
+                  : 'bg-swiss-white text-swiss-graphite hover:bg-swiss-tint/70 dark:bg-swiss-darkSurface dark:text-swiss-darkInk dark:hover:bg-swiss-darkTint'
+              }`}
             >
-              {/* Brand Accent Bottom Rule */}
+              {/* Brand Accent Top & Bottom Rule */}
               <span
-                className={`absolute bottom-0 left-0 right-0 h-[3px] transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
-                  }`}
+                className={`absolute bottom-0 left-0 right-0 h-[3px] transition-opacity ${
+                  isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-60'
+                }`}
                 style={{ backgroundColor: meta.color }}
               />
+              {isSelected && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 top-0 h-[1px] opacity-55"
+                  style={{ backgroundColor: meta.color }}
+                />
+              )}
 
-              {/* Top Row: Realistic Brand Symbol + Status */}
+              {/* Top Row: Realistic Full-Color Brand Symbol + Status */}
               <div className="flex w-full items-start justify-between gap-2">
                 <div
-                  className={`flex h-9 w-9 items-center justify-center border transition-colors ${isSelected
-                    ? 'border-white/25 bg-white/10 text-white dark:border-black/20 dark:bg-black/10 dark:text-swiss-darkCanvas'
-                    : 'border-swiss-grid bg-swiss-white dark:border-swiss-darkGrid dark:bg-swiss-darkTint'
-                    }`}
+                  className={`flex h-9 w-9 items-center justify-center border transition-colors ${
+                    isSelected
+                      ? 'border-swiss-graphite/20 bg-swiss-white dark:border-white/20 dark:bg-[#171719]'
+                      : 'border-swiss-grid bg-swiss-white dark:border-swiss-darkGrid dark:bg-swiss-darkTint'
+                  }`}
                 >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin text-swiss-red" />
                   ) : (
-                    <ModelSymbol id={p.id} className="h-5 w-5" monochrome={isSelected} />
+                    <ModelSymbol id={p.id} className="h-5 w-5" />
                   )}
                 </div>
 
                 <div className="text-right font-mono text-[9px] uppercase tracking-[0.12em]">
-                  <p className="opacity-55">{meta.code}</p>
+                  <p className={isSelected ? 'text-swiss-graphite/75 dark:text-swiss-darkInk/75' : 'opacity-55'}>
+                    {meta.code}
+                  </p>
                   {isLoading ? (
                     <p className="mt-0.5 font-semibold text-swiss-red">WAIT</p>
                   ) : hasCache ? (
-                    <p
-                      className={`mt-0.5 font-semibold ${isSelected ? 'text-white dark:text-swiss-darkCanvas' : 'text-swiss-green dark:text-[#4DD09C]'
-                        }`}
-                    >
+                    <p className="mt-0.5 font-semibold text-swiss-green dark:text-[#4DD09C]">
                       {elapsed ? `${elapsed}s` : 'READY'}
                     </p>
                   ) : (
-                    <p className="mt-0.5 opacity-55">RUN</p>
+                    <p className="mt-0.5 opacity-60">RUN</p>
                   )}
                 </div>
               </div>
@@ -734,14 +743,11 @@ export default function AiProviderBar({ resumeText, result, jdText = '', onNotif
                 <p className="text-[13px] font-bold leading-none tracking-tight">{p.name}</p>
                 <p
                   className="mt-1 truncate font-mono text-[9px] font-semibold uppercase tracking-[0.08em]"
-                  style={{ color: isSelected ? 'inherit' : meta.color, opacity: isSelected ? 0.9 : 1 }}
+                  style={{ color: meta.color }}
                 >
                   {meta.lensTag}
                 </p>
-                <p
-                  className={`mt-0.5 truncate font-mono text-[9px] ${isSelected ? 'opacity-65' : 'text-swiss-grey dark:text-swiss-darkGrey'
-                    }`}
-                >
+                <p className="mt-0.5 truncate font-mono text-[9px] text-swiss-grey dark:text-swiss-darkGrey">
                   {p.company}
                 </p>
               </div>

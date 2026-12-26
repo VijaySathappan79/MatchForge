@@ -299,7 +299,9 @@ export async function runAiProviderAnalysis({
 
   const key = String(meta.envKey || '').trim();
   if (!key) {
-    throw new Error(`${meta.name} key not configured yet. Add ${meta.envName} in .env and restart dev server.`);
+    throw new Error(
+      `${meta.name} key not configured. Add ${meta.envName} in .env (local) or Vercel Environment Variables and redeploy.`
+    );
   }
 
   const { system, user } = buildPromptForProvider({ providerId, resumeText, result, jdText });

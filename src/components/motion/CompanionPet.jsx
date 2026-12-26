@@ -4,7 +4,7 @@ import { useMotion } from './MotionProvider';
 import CompanionMessage from './CompanionMessage';
 import MotionSettings from './MotionSettings';
 
-const POS_KEY = 'mf_forgecat_pos_v2';
+const POS_KEY = 'mf_forgecat_pos_v3';
 const CAT_W = 90;
 const CAT_H = 86;
 const MARGIN = 14;
@@ -25,9 +25,10 @@ const THROW_LINES = ['wheee!', 'boing!', 'safe landing!', 'zoom!', 'nice toss!']
 
 function getDefaultPos() {
   if (typeof window === 'undefined') return { x: 20, y: 20 };
+  const isMobile = window.innerWidth < 640;
   return {
-    x: Math.max(MARGIN, window.innerWidth - CAT_W - 24),
-    y: Math.max(MARGIN, window.innerHeight - CAT_H - 132),
+    x: Math.max(MARGIN, window.innerWidth - CAT_W - (isMobile ? 16 : 28)),
+    y: Math.max(MARGIN, window.innerHeight - CAT_H - (isMobile ? 152 : 158)),
   };
 }
 
@@ -88,6 +89,7 @@ export default function CompanionPet() {
   const [hearts, setHearts] = useState([]);
 
   const petRef = useRef(null);
+  const btnRef = useRef(null);
   const dragRef = useRef(null);
   const physicsRafRef = useRef(null);
   const posRef = useRef(pos);
@@ -348,7 +350,99 @@ export default function CompanionPet() {
     setPanelOpen((o) => !o);
   };
 
+  const triggerPetClickRef = useRef(triggerPetClick);
+  triggerPetClickRef.current = triggerPetClick;
+
+  // Dedicated non-passive touch handlers so dragging/throwing works smoothly on phone screens
+  // without the mobile browser hijacking the gesture as a page scroll.
+  useEffect(() => {
+    const el = btnRef.current;
+    if (!el || !prefs.companionVisible) return undefined;
+
+    const startTouch = (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      stopPhysics();
+      resetSleepTimer();
+      const now = performance.now();
+      dragRef.current = {
+        pointerId: 'touch',
+        startClientX: t.clientX,
+        startClientY: t.clientY,
+        offsetX: t.clientX - posRef.current.x,
+        offsetY: t.clientY - posRef.current.y,
+        moved: false,
+        samples: [{ x: t.clientX, y: t.clientY, t: now }],
+      };
+    };
+
+    const moveTouch = (e) => {
+      const d = dragRef.current;
+      if (!d || d.pointerId !== 'touch' || !e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const distMoved = Math.hypot(t.clientX - d.startClientX, t.clientY - d.startClientY);
+      if (!d.moved && distMoved >= 6) {
+        d.moved = true;
+        setDragging(true);
+        setPanelOpen(false);
+      }
+      if (!d.moved) return;
+      // Prevent mobile page scroll / pull-to-refresh while dragging or flinging ForgeCat
+      e.preventDefault();
+      const next = clampPos(t.clientX - d.offsetX, t.clientY - d.offsetY);
+      posRef.current = next;
+      setPos(next);
+      const now = performance.now();
+      d.samples.push({ x: t.clientX, y: t.clientY, t: now });
+      d.samples = d.samples.filter((s) => now - s.t <= 120);
+      if (d.samples.length >= 2) {
+        const first = d.samples[0];
+        const dt = Math.max(0.016, (now - first.t) / 1000);
+        const vx = (t.clientX - first.x) / dt;
+        setTilt(Math.max(-22, Math.min(22, vx * 0.022)));
+      }
+    };
+
+    const endTouch = () => {
+      const d = dragRef.current;
+      if (!d || d.pointerId !== 'touch') return;
+      dragRef.current = null;
+      setDragging(false);
+      if (!d.moved) {
+        triggerPetClickRef.current();
+        return;
+      }
+      const now = performance.now();
+      const recent = d.samples.filter((s) => now - s.t <= 140);
+      if (recent.length >= 2) {
+        const first = recent[0];
+        const last = recent[recent.length - 1];
+        const dt = Math.max(0.016, (last.t - first.t) / 1000);
+        const vx = (last.x - first.x) / dt;
+        const vy = (last.y - first.y) / dt;
+        if (Math.hypot(vx, vy) > 160) {
+          launchPhysics(vx, vy);
+          return;
+        }
+      }
+      setTilt(0);
+      savePos(posRef.current);
+    };
+
+    el.addEventListener('touchstart', startTouch, { passive: true });
+    el.addEventListener('touchmove', moveTouch, { passive: false });
+    el.addEventListener('touchend', endTouch, { passive: true });
+    el.addEventListener('touchcancel', endTouch, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', startTouch);
+      el.removeEventListener('touchmove', moveTouch);
+      el.removeEventListener('touchend', endTouch);
+      el.removeEventListener('touchcancel', endTouch);
+    };
+  }, [prefs.companionVisible, stopPhysics, resetSleepTimer, savePos, launchPhysics]);
+
   const handlePointerDown = (e) => {
+    if (e.pointerType === 'touch') return; // handled by native touch listeners above
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     stopPhysics();
     resetSleepTimer();
@@ -369,6 +463,7 @@ export default function CompanionPet() {
   };
 
   const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
 
@@ -397,6 +492,7 @@ export default function CompanionPet() {
   };
 
   const handlePointerUp = (e) => {
+    if (e.pointerType === 'touch') return;
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
@@ -477,6 +573,8 @@ export default function CompanionPet() {
         height: `${CAT_H}px`,
         zIndex: 55,
         touchAction: 'none',
+        WebkitUserSelect: 'none',
+        WebkitTouchCallout: 'none',
       }}
       className="no-print select-none"
     >
@@ -564,6 +662,7 @@ export default function CompanionPet() {
 
       {/* Draggable & Throwable Minimalist Cat */}
       <button
+        ref={btnRef}
         type="button"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -573,9 +672,10 @@ export default function CompanionPet() {
         aria-label={`ForgeCat — ${stateMeta.label}. Click to pet or drag and throw.`}
         title="Click to pet · Drag & throw anywhere!"
         className={`relative border-0 bg-transparent p-0 focus-visible:outline-swiss-red ${
-          dragging ? 'cursor-grabbing scale-[1.06]' : 'cursor-grab'
+          dragging ? 'cursor-grabbing scale-[1.08]' : 'cursor-grab'
         } ${bouncing && !effectiveReduced && !dragging ? 'mf-pet-bounce' : ''}`}
         style={{
+          touchAction: 'none',
           transform: `rotate(${tilt}deg)`,
           transition: dragging || flying ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}

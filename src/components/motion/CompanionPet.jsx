@@ -4,7 +4,7 @@ import { useMotion } from './MotionProvider';
 import CompanionMessage from './CompanionMessage';
 import MotionSettings from './MotionSettings';
 
-const POS_KEY = 'mf_forgecat_pos_v3';
+const POS_KEY = 'mf_forgecat_pos_v4';
 const CAT_W = 90;
 const CAT_H = 86;
 const MARGIN = 14;
@@ -27,8 +27,8 @@ function getDefaultPos() {
   if (typeof window === 'undefined') return { x: 20, y: 20 };
   const isMobile = window.innerWidth < 640;
   return {
-    x: Math.max(MARGIN, window.innerWidth - CAT_W - (isMobile ? 16 : 28)),
-    y: Math.max(MARGIN, window.innerHeight - CAT_H - (isMobile ? 152 : 158)),
+    x: Math.max(MARGIN, window.innerWidth - CAT_W - (isMobile ? 16 : 26)),
+    y: Math.max(MARGIN, window.innerHeight - CAT_H - (isMobile ? 160 : 168)),
   };
 }
 

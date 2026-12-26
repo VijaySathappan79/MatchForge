@@ -779,8 +779,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Scrollable 12-Column Editorial Canvas */}
-        <main className="flex-1 overflow-y-auto px-5 py-8 sm:px-8">
+        {/* Scrollable 12-Column Editorial Canvas (extends full height behind floating composer) */}
+        <main className="flex-1 overflow-y-auto px-5 pb-44 pt-8 sm:px-8 sm:pb-48">
           <div className="mx-auto w-full max-w-6xl space-y-8">
             {messages.length === 0 && !analyzing ? (
               <PageTransition transitionKey="landing" className="space-y-10 py-4">
@@ -978,11 +978,11 @@ export default function App() {
           </div>
         </main>
 
-        {/* Floating Rounded ChatGPT / Claude-Style Composer */}
-        <div className="no-print pointer-events-none shrink-0 px-4 pb-5 pt-2 sm:px-6">
+        {/* True Floating Rounded ChatGPT / Claude-Style Composer (no reserved layout strip) */}
+        <div className="no-print pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-5 pt-2 sm:px-6">
           <form
             onSubmit={handleSend}
-            className="pointer-events-auto mx-auto w-full max-w-3xl space-y-2.5 rounded-[28px] border border-swiss-grid bg-swiss-white/95 p-3 shadow-[0_14px_38px_-14px_rgba(28,27,25,0.2)] backdrop-blur-md transition-shadow duration-200 focus-within:border-swiss-graphite/40 focus-within:shadow-[0_18px_46px_-14px_rgba(28,27,25,0.26)] dark:border-swiss-darkGrid dark:bg-[#161618]/95 dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.75)] dark:focus-within:border-white/25"
+            className="pointer-events-auto mx-auto w-full max-w-3xl space-y-2.5 rounded-[28px] border border-[#D8D2C6] bg-[#F8F6F1]/95 p-3 shadow-[0_14px_38px_-14px_rgba(28,27,25,0.22)] backdrop-blur-md transition-shadow duration-200 focus-within:border-[#1C1B19]/40 focus-within:shadow-[0_18px_46px_-14px_rgba(28,27,25,0.28)] dark:border-[#2E2E32] dark:bg-[#161618]/95 dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.78)] dark:focus-within:border-white/25"
           >
             {attachment && (
               <div className="overflow-hidden rounded-2xl border border-swiss-grid bg-swiss-tint/80 dark:border-swiss-darkGrid dark:bg-swiss-darkTint">

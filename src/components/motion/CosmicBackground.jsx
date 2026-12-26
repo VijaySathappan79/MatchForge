@@ -39,11 +39,11 @@ export default function CosmicBackground({ darkMode = false }) {
     };
     resize();
 
-    // Responsive star count (lightweight even on laptops/mobile)
-    const count = Math.min(95, Math.max(40, Math.floor((width * height) / 16000)));
-    // Zero blue / purple: warm obsidian, crimson, amber gold, jade emerald
-    const paletteDark = ['#F5F5F0', '#FDE68A', '#FCA5A5', '#A7F3D0', '#D4D4D8'];
-    const paletteLight = ['#171717', '#B45309', '#E53935', '#16845B', '#525252'];
+    // Minimalist sparse starfield (clean, calm cosmic backdrop)
+    const count = Math.min(28, Math.max(14, Math.floor((width * height) / 52000)));
+    // Zero green / blue / purple: warm white, soft gold, muted amber, ash
+    const paletteDark = ['#F5F5F0', '#FDE68A', '#FDBA74', '#E7E5E4'];
+    const paletteLight = ['#1C1B19', '#B45309', '#C2410C', '#625E56'];
 
     const stars = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
@@ -54,7 +54,7 @@ export default function CosmicBackground({ darkMode = false }) {
       depth: 0.3 + Math.random() * 0.9,
       phase: Math.random() * Math.PI * 2,
       twinkleSpeed: 0.008 + Math.random() * 0.016,
-      colorIdx: i % 5,
+      colorIdx: i % 4,
     }));
 
     let meteor = null;
@@ -222,10 +222,9 @@ export default function CosmicBackground({ darkMode = false }) {
       aria-hidden="true"
       className="no-print mf-cosmic-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Subtle Drifting Cosmic Nebula Orbs */}
+      {/* Two Warm Orange Cosmic Blur Orbs (green center removed) */}
       <div className="mf-cosmic-orb mf-cosmic-orb-a" />
       <div className="mf-cosmic-orb mf-cosmic-orb-b" />
-      <div className="mf-cosmic-orb mf-cosmic-orb-c" />
 
       {/* Subtle Architectural Dot / Star Grid Texture */}
       <div className="mf-cosmic-grid absolute inset-0" />

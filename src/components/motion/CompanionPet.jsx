@@ -4,7 +4,7 @@ import { useMotion } from './MotionProvider';
 import CompanionMessage from './CompanionMessage';
 import MotionSettings from './MotionSettings';
 
-const POS_KEY = 'mf_forgecat_pos_v4';
+const POS_KEY = 'mf_forgecat_pos_v5';
 const CAT_W = 90;
 const CAT_H = 86;
 const MARGIN = 14;
@@ -25,11 +25,16 @@ const THROW_LINES = ['wheee!', 'boing!', 'safe landing!', 'zoom!', 'nice toss!']
 
 function getDefaultPos() {
   if (typeof window === 'undefined') return { x: 20, y: 20 };
-  const isMobile = window.innerWidth < 640;
-  return {
-    x: Math.max(MARGIN, window.innerWidth - CAT_W - (isMobile ? 16 : 26)),
-    y: Math.max(MARGIN, window.innerHeight - CAT_H - (isMobile ? 160 : 168)),
-  };
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const chatHalfW = Math.min(384, (vw - 32) / 2); // matches max-w-3xl (768px)
+  const fitsBeside = vw >= 980;
+  if (fitsBeside) {
+    // Immediately next to the right edge of the centered floating chat box
+    return clampPos(Math.round(vw / 2 + chatHalfW + 14), Math.round(vh - CAT_H - 26));
+  }
+  // On compact/phone screens, sit neatly right on the top-right shoulder of the chat box
+  return clampPos(vw - CAT_W - 16, vh - CAT_H - 132);
 }
 
 function clampPos(x, y) {

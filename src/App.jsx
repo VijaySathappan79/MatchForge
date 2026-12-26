@@ -121,12 +121,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
+    const root = document.documentElement;
+    root.classList.add('mf-theme-transition');
+    root.classList.toggle('dark', darkMode);
     try {
       localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light');
     } catch {
       // ignore
     }
+    const timer = setTimeout(() => {
+      root.classList.remove('mf-theme-transition');
+    }, 480);
+    return () => clearTimeout(timer);
   }, [darkMode]);
 
   const dismissToast = useCallback((id) => {

@@ -779,8 +779,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Scrollable 12-Column Editorial Canvas (extends full height behind floating composer) */}
-        <main className="flex-1 overflow-y-auto px-5 pb-44 pt-8 sm:px-8 sm:pb-48">
+        {/* Scrollable 12-Column Editorial Canvas */}
+        <main className="flex-1 overflow-y-auto px-5 py-8 sm:px-8">
           <div className="mx-auto w-full max-w-6xl space-y-8">
             {messages.length === 0 && !analyzing ? (
               <PageTransition transitionKey="landing" className="space-y-10 py-4">
@@ -978,22 +978,19 @@ export default function App() {
           </div>
         </main>
 
-        {/* True Floating Rounded ChatGPT / Claude-Style Composer (no reserved layout strip) */}
-        <div className="no-print pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-5 pt-2 sm:px-6">
-          <form
-            onSubmit={handleSend}
-            className="pointer-events-auto mx-auto w-full max-w-3xl space-y-2.5 rounded-[28px] border border-[#D8D2C6] bg-[#F8F6F1]/95 p-3 shadow-[0_14px_38px_-14px_rgba(28,27,25,0.22)] backdrop-blur-md transition-shadow duration-200 focus-within:border-[#1C1B19]/40 focus-within:shadow-[0_18px_46px_-14px_rgba(28,27,25,0.28)] dark:border-[#2E2E32] dark:bg-[#161618]/95 dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.78)] dark:focus-within:border-white/25"
-          >
+        {/* Precision Architectural Bottom-Docked Rectangular Chat Bar */}
+        <div className="no-print shrink-0 border-t border-swiss-grid bg-[#F8F6F1]/95 px-5 py-4 backdrop-blur-md dark:border-[#2E2E32] dark:bg-[#161618]/95 sm:px-8">
+          <form onSubmit={handleSend} className="mx-auto w-full max-w-6xl space-y-2.5">
             {attachment && (
-              <div className="overflow-hidden rounded-2xl border border-swiss-grid bg-swiss-tint/80 dark:border-swiss-darkGrid dark:bg-swiss-darkTint">
-                <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 text-xs">
+              <div className="sw-tint max-w-full">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-xs">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     {attachment.status === 'extracting' ? (
                       <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-swiss-red" />
                     ) : (
-                      <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-swiss-green" />
+                      <span className="inline-block h-2 w-2 shrink-0 bg-swiss-green" />
                     )}
-                    <span className="rounded-full border border-swiss-grid bg-swiss-white px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-swiss-graphite dark:border-swiss-darkGrid dark:bg-swiss-darkSurface dark:text-swiss-darkInk">
+                    <span className="border border-swiss-grid bg-swiss-white px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-swiss-graphite dark:border-swiss-darkGrid dark:bg-swiss-darkSurface dark:text-swiss-darkInk">
                       {attachment.category}
                     </span>
                     <span className="truncate font-semibold text-swiss-graphite dark:text-swiss-darkInk">
@@ -1012,7 +1009,7 @@ export default function App() {
                         activeFileRef.current = null;
                         setAttachment(null);
                       }}
-                      className="rounded-full p-0.5 text-swiss-grey transition-colors hover:bg-swiss-white hover:text-swiss-red dark:text-swiss-darkGrey dark:hover:bg-black/30"
+                      className="text-swiss-grey hover:text-swiss-red dark:text-swiss-darkGrey"
                       aria-label="Remove attachment"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -1031,11 +1028,11 @@ export default function App() {
             )}
 
             {showRoleInput && (
-              <div className="flex items-center gap-2 px-1">
+              <div className="flex items-center gap-2">
                 <select
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
-                  className="w-full max-w-sm cursor-pointer rounded-full border border-swiss-grid bg-swiss-tint px-3.5 py-1.5 font-mono text-[11px] font-medium text-swiss-graphite focus:border-swiss-red focus:outline-none dark:border-swiss-darkGrid dark:bg-swiss-darkTint dark:text-swiss-darkInk"
+                  className="sw-tint w-full max-w-md cursor-pointer px-3 py-2 font-mono text-[11px] font-medium text-swiss-graphite focus:border-swiss-red focus:outline-none dark:text-swiss-darkInk"
                   aria-label="Target role"
                 >
                   <option value="">Auto-detect role (Recommended)</option>
@@ -1049,55 +1046,53 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setTargetRole('')}
-                    className="flex h-7 w-7 items-center justify-center rounded-full border border-swiss-grid text-swiss-grey hover:text-swiss-red dark:border-swiss-darkGrid"
+                    className="sw-btn p-2"
                     title="Clear role"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
             )}
 
-            {/* Roomy Borderless Prompt Input */}
-            <div className="px-2 pt-1">
-              <textarea
-                ref={composerInputRef}
-                rows={1}
-                value={jdText}
-                onChange={(e) => setJdText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
+            <div className="flex flex-col gap-3 md:flex-row md:items-end">
+              <div className="sw-tint flex-1 px-3.5 py-2.5 focus-within:border-swiss-red">
+                <textarea
+                  ref={composerInputRef}
+                  rows={2}
+                  value={jdText}
+                  onChange={(e) => setJdText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  placeholder={
+                    attachment
+                      ? 'Optional: paste a Job Description to score alignment...'
+                      : 'Attach PDF, DOCX, or Image — or paste text / Ctrl+V screenshot...'
                   }
+                  className="max-h-32 w-full resize-none bg-transparent text-xs leading-relaxed text-swiss-graphite placeholder-swiss-grey focus:outline-none dark:text-swiss-darkInk dark:placeholder-swiss-darkGrey"
+                />
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={ACCEPTED_EXTENSIONS.join(',')}
+                className="hidden"
+                onChange={(e) => {
+                  handleFilePicked(e.target.files?.[0]);
+                  e.target.value = '';
                 }}
-                placeholder={
-                  attachment
-                    ? 'Optional: paste a Job Description to score alignment...'
-                    : 'Attach PDF, DOCX, or Image — or paste text / Ctrl+V screenshot...'
-                }
-                className="max-h-36 min-h-[38px] w-full resize-none bg-transparent text-[13px] leading-relaxed text-swiss-graphite placeholder-swiss-grey focus:outline-none dark:text-swiss-darkInk dark:placeholder-swiss-darkGrey"
               />
-            </div>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ACCEPTED_EXTENSIONS.join(',')}
-              className="hidden"
-              onChange={(e) => {
-                handleFilePicked(e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-
-            {/* Bottom Pill Controls Row (ChatGPT / Claude Style) */}
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-swiss-grid bg-swiss-tint/60 px-3 text-[11px] font-semibold text-swiss-graphite transition-colors hover:border-swiss-graphite/50 hover:bg-swiss-tint dark:border-swiss-darkGrid dark:bg-swiss-darkTint/70 dark:text-swiss-darkInk dark:hover:border-white/25"
+                  className="sw-btn h-9"
                 >
                   <Paperclip className="h-3.5 w-3.5" />
                   Attach
@@ -1105,25 +1100,18 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowRoleInput((s) => !s)}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-semibold transition-colors ${
+                  className={`sw-btn h-9 ${
                     showRoleInput || targetRole
-                      ? 'border-swiss-graphite bg-swiss-graphite text-white dark:border-swiss-darkInk dark:bg-swiss-darkInk dark:text-swiss-darkCanvas'
-                      : 'border-swiss-grid bg-swiss-tint/60 text-swiss-graphite hover:border-swiss-graphite/50 hover:bg-swiss-tint dark:border-swiss-darkGrid dark:bg-swiss-darkTint/70 dark:text-swiss-darkInk dark:hover:border-white/25'
+                      ? 'border-swiss-graphite bg-swiss-tint dark:border-swiss-darkInk dark:bg-swiss-darkTint'
+                      : ''
                   }`}
                 >
                   {targetRole || 'Role'}
                 </button>
-              </div>
-
-              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleToggleVoice}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
-                    listening
-                      ? 'border-swiss-red bg-swiss-red/10 text-swiss-red'
-                      : 'border-swiss-grid bg-swiss-tint/60 text-swiss-graphite hover:border-swiss-graphite/50 dark:border-swiss-darkGrid dark:bg-swiss-darkTint/70 dark:text-swiss-darkInk'
-                  }`}
+                  className={`sw-btn h-9 w-9 p-0 ${listening ? 'border-swiss-red text-swiss-red' : ''}`}
                   title={listening ? 'Stop dictation' : 'Voice dictation'}
                   aria-label={listening ? 'Stop dictation' : 'Voice dictation'}
                 >
@@ -1132,14 +1120,16 @@ export default function App() {
                 <button
                   type="submit"
                   disabled={analyzing || (!attachment?.text && !jdText.trim())}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-swiss-red text-white shadow-sm transition-all duration-150 hover:scale-[1.04] hover:bg-[#C62828] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+                  className="sw-btn-red h-9 px-5"
                   aria-label="Run evaluation"
-                  title="Run evaluation"
                 >
                   {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <ArrowUp className="h-4 w-4" />
+                    <>
+                      Run
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </>
                   )}
                 </button>
               </div>

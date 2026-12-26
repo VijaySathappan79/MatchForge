@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="mf-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1E22" />
+      <stop offset="100%" stop-color="#0C0C0E" />
+    </linearGradient>
+    <linearGradient id="mf-forge" x1="16" y1="14" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5A52" />
+      <stop offset="100%" stop-color="#C62828" />
+    </linearGradient>
+    <linearGradient id="mf-metal" x1="14" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#C9CCD2" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="url(#mf-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="7.25" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" />
+  <path d="M14 48V18H21.5L32 33.5L42.5 18H50V48H43V30.5L32 45.5L21 30.5V48H14Z" fill="url(#mf-metal)" />
+  <path d="M27.5 18L32 24.8L36.5 18L32 11.2L27.5 18Z" fill="url(#mf-forge)" />
+  <rect x="14" y="51" width="36" height="2.5" rx="1" fill="url(#mf-forge)" />
+</svg>

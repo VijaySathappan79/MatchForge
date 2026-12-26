@@ -1,0 +1,492 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sw-paper: #FAFAF8;
+  --sw-surface: #FFFFFF;
+  --sw-tint: #F2F2EE;
+  --sw-ink: #171717;
+  --sw-grey: #666666;
+  --sw-muted: #8C8C8C;
+  --sw-rule: #E2E2DE;
+  --sw-rule-strong: #C9C9C3;
+  --sw-red: #E53935;
+  --sw-cobalt: #2457D6;
+  --sw-green: #16845B;
+  --sw-amber: #D99016;
+
+  /* Swiss Motion System Tokens */
+  --mf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mf-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --mf-micro: 150ms;
+  --mf-btn: 180ms;
+  --mf-component: 320ms;
+  --mf-page: 420ms;
+}
+
+.dark {
+  --sw-paper: #0F0F0F;
+  --sw-surface: #161616;
+  --sw-tint: #1E1E1E;
+  --sw-ink: #F4F4F1;
+  --sw-grey: #A0A09C;
+  --sw-muted: #6F6F6B;
+  --sw-rule: #2A2A2A;
+  --sw-rule-strong: #3E3E3E;
+}
+
+@layer base {
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--sw-paper);
+    color: var(--sw-ink);
+    font-family: 'Helvetica Neue', Inter, Arial, sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--sw-red);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .sw-surface {
+    background-color: var(--sw-surface);
+    border: 1px solid var(--sw-rule);
+    border-radius: 2px;
+  }
+
+  .sw-tint {
+    background-color: var(--sw-tint);
+    border: 1px solid var(--sw-rule);
+    border-radius: 2px;
+  }
+
+  .sw-label {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-swiss-grey dark:text-swiss-darkGrey;
+  }
+
+  .sw-eyebrow {
+    @apply flex items-baseline gap-3;
+  }
+
+  .sw-index {
+    @apply font-mono text-[11px] font-bold tracking-[0.08em] text-swiss-red tabular-nums;
+  }
+
+  .sw-section-title {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-swiss-graphite dark:text-swiss-darkInk;
+  }
+
+  .sw-btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] border border-swiss-grid bg-swiss-white px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-swiss-graphite transition-colors duration-150 hover:border-swiss-graphite hover:bg-swiss-tint active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-40 dark:border-swiss-darkGrid dark:bg-swiss-darkSurface dark:text-swiss-darkInk dark:hover:border-swiss-darkInk dark:hover:bg-swiss-darkTint;
+  }
+
+  .sw-btn-primary {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] border border-swiss-graphite bg-swiss-graphite px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:border-swiss-red hover:bg-swiss-red active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-40 dark:border-swiss-darkInk dark:bg-swiss-darkInk dark:text-swiss-darkCanvas dark:hover:border-swiss-red dark:hover:bg-swiss-red dark:hover:text-white;
+  }
+
+  .sw-btn-red {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-[2px] border border-swiss-red bg-swiss-red px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-[#C62828] active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* Calibrated Swiss horizontal meter track with 25% / 50% / 75% grid ticks */
+  .sw-bar-track {
+    position: relative;
+    background-color: var(--sw-rule);
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .sw-bar-track-ticks {
+    background-image: linear-gradient(to right,
+        transparent calc(25% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(25% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(25% + 0.5px),
+        transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(50% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(75% - 0.5px),
+        rgba(255, 255, 255, 0.72) calc(75% + 0.5px),
+        transparent calc(75% + 0.5px));
+  }
+
+  .dark .sw-bar-track-ticks {
+    background-image: linear-gradient(to right,
+        transparent calc(25% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(25% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(25% + 0.5px),
+        transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(50% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(75% - 0.5px),
+        rgba(0, 0, 0, 0.5) calc(75% + 0.5px),
+        transparent calc(75% + 0.5px));
+  }
+
+  .sw-bar-fill {
+    height: 100%;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Subtle hairline vertical tick ruler under hero/axis meters */
+  .sw-ruler {
+    @apply flex items-center justify-between pt-1 font-mono text-[9px] tabular-nums text-swiss-grey/80 dark:text-swiss-darkGrey/70;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfcfcc;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+}
+
+@media print {
+
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #171717 !important;
+    height: auto !important;
+  }
+
+  .sw-surface,
+  .sw-tint {
+    break-inside: avoid;
+    border-color: #d4d4d4 !important;
+  }
+}
+
+/* Interactive Website Pet Animations */
+@keyframes mf-pet-breathe {
+
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(1.03);
+  }
+}
+
+@keyframes mf-pet-tail {
+
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes mf-pet-bounce {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  30% {
+    transform: translateY(-10px) scale(1.05, 0.96);
+  }
+
+  60% {
+    transform: translateY(-2px) scale(0.98, 1.03);
+  }
+}
+
+@keyframes mf-pet-heart {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-48px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes mf-pet-zzz {
+  0% {
+    transform: translate(0, 4px) scale(0.75);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(10px, -18px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes mf-pet-bubble {
+  0% {
+    transform: translateY(4px) scale(0.92);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.mf-pet-breathe {
+  animation: mf-pet-breathe 3.2s ease-in-out infinite;
+}
+
+.mf-pet-breathe-slow {
+  animation: mf-pet-breathe 5.2s ease-in-out infinite;
+}
+
+.mf-pet-tail {
+  animation: mf-pet-tail 2.4s ease-in-out infinite;
+}
+
+.mf-pet-bounce {
+  animation: mf-pet-bounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mf-pet-heart {
+  animation: mf-pet-heart 1.15s ease-out forwards;
+}
+
+.mf-pet-zzz {
+  animation: mf-pet-zzz 2.4s ease-in-out infinite;
+}
+
+.mf-pet-bubble {
+  animation: mf-pet-bubble 0.18s ease-out;
+}
+
+/* =========================================================================
+   MATCHFORGE — SWISS MODERNIST MOTION SYSTEM
+   ========================================================================= */
+
+@keyframes mf-page-enter {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes mf-stagger-item {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes mf-msg-enter {
+  0% { opacity: 0; transform: translateY(5px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Splash Screen Choreography */
+@keyframes mf-splash-line-x {
+  0% { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+@keyframes mf-splash-line-y {
+  0% { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes mf-splash-logo {
+  0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes mf-splash-letter {
+  0% { opacity: 0; transform: translateY(100%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes mf-splash-red-rule {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+@keyframes mf-splash-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes mf-splash-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(340%); }
+}
+
+/* Document Scanning & Shimmer */
+@keyframes mf-scan-beam {
+  0% { top: 8%; opacity: 0.35; }
+  50% { top: 88%; opacity: 0.9; }
+  100% { top: 8%; opacity: 0.35; }
+}
+@keyframes mf-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Companion Pet Subtle States */
+@keyframes mf-comp-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes mf-comp-think {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-1.5px); }
+}
+@keyframes mf-comp-celebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-5px) scale(1.04); }
+  70% { transform: translateY(-1px) scale(0.99); }
+}
+@keyframes mf-comp-concern {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(2deg); }
+}
+@keyframes mf-comp-perk {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes mf-comp-scan-eyes {
+  0%, 100% { transform: translateX(-2px); }
+  50% { transform: translateX(2px); }
+}
+
+.mf-page-enter {
+  animation: mf-page-enter var(--mf-page) var(--mf-ease) both;
+}
+.mf-stagger-item {
+  animation: mf-stagger-item var(--mf-component) var(--mf-ease) both;
+}
+.mf-msg-enter {
+  animation: mf-msg-enter 220ms var(--mf-ease) both;
+}
+
+.mf-splash-line-x {
+  transform-origin: center;
+  animation: mf-splash-line-x 700ms var(--mf-ease) both;
+}
+.mf-splash-line-y {
+  transform-origin: center;
+  animation: mf-splash-line-y 700ms var(--mf-ease) both;
+}
+.mf-splash-logo {
+  animation: mf-splash-logo 560ms var(--mf-ease) both;
+}
+.mf-splash-letter {
+  display: inline-block;
+  animation: mf-splash-letter 420ms var(--mf-ease) both;
+}
+.mf-splash-red-rule {
+  animation: mf-splash-red-rule 650ms var(--mf-ease) 420ms both;
+}
+.mf-splash-fade {
+  animation: mf-splash-fade 450ms var(--mf-ease) both;
+}
+.mf-splash-sweep {
+  animation: mf-splash-sweep 1.5s var(--mf-ease) infinite;
+}
+
+.mf-scan-beam {
+  animation: mf-scan-beam 1.9s ease-in-out infinite;
+}
+.mf-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--sw-rule) 25%,
+    rgba(255, 255, 255, 0.55) 50%,
+    var(--sw-rule) 75%
+  );
+  background-size: 200% 100%;
+  animation: mf-shimmer 1.5s linear infinite;
+}
+.dark .mf-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--sw-rule) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    var(--sw-rule) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.mf-comp-breathe { animation: mf-comp-breathe 3.6s ease-in-out infinite; }
+.mf-comp-think { animation: mf-comp-think 2.4s ease-in-out infinite; }
+.mf-comp-celebrate { animation: mf-comp-celebrate 650ms var(--mf-spring) 2; }
+.mf-comp-concern { animation: mf-comp-concern 1.2s ease-in-out 1; }
+.mf-comp-perk { animation: mf-comp-perk 420ms var(--mf-spring) 1; }
+.mf-comp-scan-eyes { animation: mf-comp-scan-eyes 1.2s ease-in-out infinite; }
+
+/* Pause non-essential ambient animations when tab is hidden */
+html.mf-tab-hidden .mf-comp-breathe,
+html.mf-tab-hidden .mf-comp-think,
+html.mf-tab-hidden .mf-comp-scan-eyes,
+html.mf-tab-hidden .mf-scan-beam,
+html.mf-tab-hidden .mf-shimmer,
+html.mf-tab-hidden .mf-splash-sweep {
+  animation-play-state: paused !important;
+}
+
+/* Global reduced-motion toggle (MotionSettings + OS preference) */
+html.mf-motion-off *,
+html.mf-motion-off *::before,
+html.mf-motion-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --sw-paper: #FAFAF8;
-  --sw-surface: #FFFFFF;
-  --sw-tint: #F2F2EE;
+  --sw-paper: #F1EDE5;
+  --sw-surface: #F7F4EE;
+  --sw-tint: #E9E4DA;
   --sw-ink: #171717;
-  --sw-grey: #666666;
-  --sw-muted: #8C8C8C;
-  --sw-rule: #E2E2DE;
-  --sw-rule-strong: #C9C9C3;
+  --sw-grey: #66635D;
+  --sw-muted: #8C877E;
+  --sw-rule: #DDD7CC;
+  --sw-rule-strong: #C5BEB2;
   --sw-red: #E53935;
   --sw-cobalt: #2457D6;
   --sw-green: #16845B;
@@ -509,7 +509,7 @@ html.mf-motion-off *::after {
 }
 
 .mf-cosmic-backdrop {
-  background: radial-gradient(circle at 50% 45%, #F7F5F0 0%, #EAE6DE 100%);
+  background: radial-gradient(circle at 50% 45%, #F5F1E9 0%, #EAE4D9 100%);
 }
 .dark .mf-cosmic-backdrop {
   background: radial-gradient(circle at 50% 40%, #101010 0%, #070707 72%, #030303 100%);

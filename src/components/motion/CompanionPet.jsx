@@ -4,7 +4,7 @@ import { useMotion } from './MotionProvider';
 import CompanionMessage from './CompanionMessage';
 import MotionSettings from './MotionSettings';
 
-const POS_KEY = 'mf_forgecat_pos_v1';
+const POS_KEY = 'mf_forgecat_pos_v2';
 const CAT_W = 90;
 const CAT_H = 86;
 const MARGIN = 14;
@@ -26,8 +26,8 @@ const THROW_LINES = ['wheee!', 'boing!', 'safe landing!', 'zoom!', 'nice toss!']
 function getDefaultPos() {
   if (typeof window === 'undefined') return { x: 20, y: 20 };
   return {
-    x: Math.max(MARGIN, window.innerWidth - CAT_W - 22),
-    y: Math.max(MARGIN, window.innerHeight - CAT_H - 112),
+    x: Math.max(MARGIN, window.innerWidth - CAT_W - 24),
+    y: Math.max(MARGIN, window.innerHeight - CAT_H - 132),
   };
 }
 

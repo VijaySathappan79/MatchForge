@@ -6,12 +6,12 @@ export default {
     extend: {
       colors: {
         swiss: {
-          paper: '#FAFAF8',
-          white: '#FFFFFF',
-          tint: '#F3F3F0',
+          paper: '#F1EDE5',
+          white: '#F7F4EE',
+          tint: '#E9E4DA',
           graphite: '#171717',
-          grey: '#737373',
-          grid: '#E5E5E5',
+          grey: '#66635D',
+          grid: '#DDD7CC',
           red: '#E53935',
           cobalt: '#2457D6',
           green: '#16845B',

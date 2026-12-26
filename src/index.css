@@ -490,3 +490,82 @@ html.mf-motion-off *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* =========================================================================
+   COSMIC BACKGROUND WALL & AMBIENT NEBULA
+   ========================================================================= */
+
+@keyframes mf-orb-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 5vh) scale(1.12); }
+}
+@keyframes mf-orb-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-5vw, -6vh) scale(1.16); }
+}
+@keyframes mf-orb-drift-c {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(4vw, -4vh) scale(0.92); }
+}
+
+.mf-cosmic-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(78px);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.mf-cosmic-orb-a {
+  top: -12%;
+  left: -8%;
+  width: 44vw;
+  height: 44vw;
+  max-width: 640px;
+  max-height: 640px;
+  background: radial-gradient(circle, rgba(36, 87, 214, 0.14) 0%, transparent 68%);
+  animation: mf-orb-drift-a 22s ease-in-out infinite;
+}
+.mf-cosmic-orb-b {
+  bottom: -16%;
+  right: -10%;
+  width: 48vw;
+  height: 48vw;
+  max-width: 700px;
+  max-height: 700px;
+  background: radial-gradient(circle, rgba(229, 57, 53, 0.1) 0%, transparent 68%);
+  animation: mf-orb-drift-b 26s ease-in-out infinite;
+}
+.mf-cosmic-orb-c {
+  top: 32%;
+  left: 38%;
+  width: 34vw;
+  height: 34vw;
+  max-width: 520px;
+  max-height: 520px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+  animation: mf-orb-drift-c 30s ease-in-out infinite;
+}
+
+.dark .mf-cosmic-orb-a {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, transparent 68%);
+}
+.dark .mf-cosmic-orb-b {
+  background: radial-gradient(circle, rgba(229, 57, 53, 0.18) 0%, transparent 68%);
+}
+.dark .mf-cosmic-orb-c {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.2) 0%, transparent 70%);
+}
+
+.mf-cosmic-grid {
+  background-image: radial-gradient(rgba(23, 23, 23, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.dark .mf-cosmic-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+html.mf-tab-hidden .mf-cosmic-orb {
+  animation-play-state: paused !important;
+}

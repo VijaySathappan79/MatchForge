@@ -25,6 +25,7 @@ import DocumentProcessingAnimation from './components/motion/DocumentProcessingA
 import CompanionPet from './components/motion/CompanionPet';
 import MotionSettings from './components/motion/MotionSettings';
 import PageTransition from './components/motion/PageTransition';
+import CosmicBackground from './components/motion/CosmicBackground';
 import { checkHealth, runMatch } from './lib/api';
 import { extractTextFromFile, OCR_LANGUAGES } from './lib/ocr';
 import {
@@ -465,6 +466,9 @@ export default function App() {
       }}
       className="relative flex h-screen overflow-hidden bg-swiss-paper text-swiss-graphite transition-colors duration-150 dark:bg-swiss-darkCanvas dark:text-swiss-darkInk"
     >
+      {/* Ambient Cosmic Background Wall */}
+      <CosmicBackground darkMode={darkMode} />
+
       {/* Swiss Opening Splash Screen (plays once per session) */}
       <SplashScreen apiState={apiStatus.state} />
 
@@ -647,9 +651,9 @@ export default function App() {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Swiss Minimal Header */}
-        <header className="no-print flex h-14 shrink-0 items-center justify-between border-b border-swiss-grid bg-swiss-white px-5 dark:border-swiss-darkGrid dark:bg-swiss-darkSurface">
+        <header className="no-print flex h-14 shrink-0 items-center justify-between border-b border-swiss-grid bg-swiss-white/90 px-5 backdrop-blur-md dark:border-swiss-darkGrid dark:bg-swiss-darkSurface/85">
           <div className="flex items-center gap-4">
             {!sidebarOpen && (
               <button

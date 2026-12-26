@@ -40,9 +40,10 @@ export default function CosmicBackground({ darkMode = false }) {
     resize();
 
     // Responsive star count (lightweight even on laptops/mobile)
-    const count = Math.min(90, Math.max(38, Math.floor((width * height) / 17000)));
-    const paletteDark = ['#FFFFFF', '#DCE8FF', '#C7D2FE', '#FFD5D2', '#A7F3D0'];
-    const paletteLight = ['#171717', '#2457D6', '#4F46E5', '#E53935', '#525252'];
+    const count = Math.min(95, Math.max(40, Math.floor((width * height) / 16000)));
+    // Zero blue / purple: warm obsidian, crimson, amber gold, jade emerald
+    const paletteDark = ['#F5F5F0', '#FDE68A', '#FCA5A5', '#A7F3D0', '#D4D4D8'];
+    const paletteLight = ['#171717', '#B45309', '#E53935', '#16845B', '#525252'];
 
     const stars = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
@@ -118,7 +119,7 @@ export default function CosmicBackground({ darkMode = false }) {
       const maxDist = 115;
       const maxDistSq = maxDist * maxDist;
       ctx.lineWidth = 0.65;
-      ctx.strokeStyle = isDark ? '#93C5FD' : '#171717';
+      ctx.strokeStyle = isDark ? '#D4D4CE' : '#171717';
       for (let i = 0; i < projected.length; i += 1) {
         const a = projected[i];
         let links = 0;
@@ -129,7 +130,7 @@ export default function CosmicBackground({ darkMode = false }) {
           const dSq = dx * dx + dy * dy;
           if (dSq < maxDistSq) {
             const strength = 1 - Math.sqrt(dSq) / maxDist;
-            ctx.globalAlpha = strength * (isDark ? 0.14 : 0.065);
+            ctx.globalAlpha = strength * (isDark ? 0.16 : 0.075);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -162,13 +163,13 @@ export default function CosmicBackground({ darkMode = false }) {
 
         const grad = ctx.createLinearGradient(tailX, tailY, meteor.x, meteor.y);
         if (isDark) {
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(0.7, `rgba(199,210,254,${fade * 0.55})`);
-          grad.addColorStop(1, `rgba(255,255,255,${fade * 0.95})`);
+          grad.addColorStop(0, 'rgba(229,57,53,0)');
+          grad.addColorStop(0.55, `rgba(245,158,11,${fade * 0.55})`);
+          grad.addColorStop(1, `rgba(255,248,235,${fade * 0.95})`);
         } else {
           grad.addColorStop(0, 'rgba(229,57,53,0)');
-          grad.addColorStop(0.7, `rgba(36,87,214,${fade * 0.25})`);
-          grad.addColorStop(1, `rgba(229,57,53,${fade * 0.55})`);
+          grad.addColorStop(0.6, `rgba(180,83,9,${fade * 0.35})`);
+          grad.addColorStop(1, `rgba(229,57,53,${fade * 0.65})`);
         }
 
         ctx.globalAlpha = 1;
@@ -219,7 +220,7 @@ export default function CosmicBackground({ darkMode = false }) {
   return (
     <div
       aria-hidden="true"
-      className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="no-print mf-cosmic-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       {/* Subtle Drifting Cosmic Nebula Orbs */}
       <div className="mf-cosmic-orb mf-cosmic-orb-a" />

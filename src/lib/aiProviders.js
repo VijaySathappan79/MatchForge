@@ -28,17 +28,17 @@ export const AI_PROVIDERS = [
   },
   {
     id: 'qwen',
-    name: 'Qwen 3.8',
-    company: 'Groq · 27B',
+    name: 'Qwen 4',
+    company: 'NVIDIA NIM · 35B',
     lens: 'Tech Stack Matrix',
-    watermark: 'QWEN 3.8',
-    model: 'qwen/qwen3.8-27b',
-    envName: 'VITE_GROQ_API_KEY',
-    envKey: import.meta.env.VITE_GROQ_API_KEY || '',
+    watermark: 'QWEN 4',
+    model: 'qwen/qwen4-35b-a3b',
+    envName: 'VITE_NVIDIA_API_KEY',
+    envKey: import.meta.env.VITE_NVIDIA_API_KEY || '',
     accentBg: 'bg-[#5B4FE9]',
     accentText: 'text-[#5B4FE9]',
     accentHex: '#5B4FE9',
-    openAiCompatUrl: '/groq-proxy/openai/v1/chat/completions',
+    openAiCompatUrl: '/nvidia-proxy/v1/chat/completions',
   },
   {
     id: 'openrouter',
@@ -342,39 +342,71 @@ export async function runAiProviderAnalysis({
         { role: 'user', content: user },
       ],
     };
-    if (providerId === 'groq' || providerId === 'qwen') {
+    if (providerId === 'groq') {
       body.response_format = { type: 'json_object' };
     }
-    if (providerId === 'nvidia') {
+    if (providerId === 'nvidia' || providerId === 'qwen') {
       body.max_tokens = 1800;
       body.chat_template_kwargs = { enable_thinking: false };
     }
 
-    const res = await fetchWithTimeout(
-      meta.openAiCompatUrl,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${key}`,
-          ...(meta.extraHeaders || {}),
+    try {
+      const res = await fetchWithTimeout(
+        meta.openAiCompatUrl,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`,
+            ...(meta.extraHeaders || {}),
+          },
+          body: JSON.stringify(body),
         },
-        body: JSON.stringify(body),
-      },
-      45000
-    );
-    const json = await res.json();
-    if (!res.ok) {
-      const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
-      if (res.status === 403 && (providerId === 'groq' || providerId === 'qwen')) {
-        throw new Error(
-          `Groq blocked this network IP (HTTP 403: ${msg}). Try Gemini, OpenRouter, or NVIDIA — or redeploy to Vercel / switch network.`
-        );
+        45000
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
+        throw new Error(msg);
       }
-      throw new Error(msg);
+      const msg = json?.choices?.[0]?.message || {};
+      text = msg.content || msg.reasoning_content || '';
+    } catch (primaryErr) {
+      // Automatic fallback for GPT-OSS if Groq blocks this IP/network (HTTP 403 / Failed to fetch)
+      const orKey = String(import.meta.env.VITE_OPENROUTER_API_KEY || '').trim();
+      if (providerId === 'groq' && orKey) {
+        const fbRes = await fetchWithTimeout(
+          'https://openrouter.ai/api/v1/chat/completions',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${orKey}`,
+              'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173',
+              'X-Title': 'MatchForge',
+            },
+            body: JSON.stringify({
+              model: 'openrouter/free',
+              temperature: 0.25,
+              max_tokens: 1800,
+              messages: [
+                { role: 'system', content: system },
+                { role: 'user', content: user },
+              ],
+            }),
+          },
+          45000
+        );
+        const fbJson = await fbRes.json();
+        if (!fbRes.ok) {
+          throw new Error(fbJson?.error?.message || primaryErr.message);
+        }
+        const fbMsg = fbJson?.choices?.[0]?.message || {};
+        text = fbMsg.content || fbMsg.reasoning_content || '';
+      } else {
+        throw primaryErr;
+      }
     }
-    const msg = json?.choices?.[0]?.message || {};
-    text = msg.content || msg.reasoning_content || '';
   }
 
   return parseJsonResponse(text);
@@ -413,10 +445,10 @@ async function callSingleModelRaw({ providerId, system, user, temperature = 0.15
         { role: 'user', content: user },
       ],
     };
-    if (providerId === 'groq' || providerId === 'qwen') {
+    if (providerId === 'groq') {
       body.response_format = { type: 'json_object' };
     }
-    if (providerId === 'nvidia') {
+    if (providerId === 'nvidia' || providerId === 'qwen') {
       body.max_tokens = 1800;
       body.chat_template_kwargs = { enable_thinking: false };
     }

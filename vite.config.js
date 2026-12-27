@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const nvidiaProxy = {
+const apiProxies = {
+  '/groq-proxy': {
+    target: 'https://api.groq.com',
+    changeOrigin: true,
+    rewrite: (path) => path.replace(/^\/groq-proxy/, ''),
+  },
   '/nvidia-proxy': {
     target: 'https://integrate.api.nvidia.com',
     changeOrigin: true,
@@ -14,11 +19,11 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
-    proxy: nvidiaProxy,
+    proxy: apiProxies,
   },
   preview: {
     port: 4173,
-    proxy: nvidiaProxy,
+    proxy: apiProxies,
   },
   optimizeDeps: {
     include: ['pdfjs-dist'],

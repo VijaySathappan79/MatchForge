@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/groq-proxy/:path*",
+      "destination": "https://api.groq.com/:path*"
+    },
+    {
       "source": "/nvidia-proxy/:path*",
       "destination": "https://integrate.api.nvidia.com/:path*"
     },

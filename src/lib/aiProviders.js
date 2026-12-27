@@ -24,7 +24,7 @@ export const AI_PROVIDERS = [
     accentBg: 'bg-[#10A37F]',
     accentText: 'text-[#10A37F]',
     accentHex: '#10A37F',
-    openAiCompatUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    openAiCompatUrl: '/groq-proxy/openai/v1/chat/completions',
   },
   {
     id: 'qwen',
@@ -38,7 +38,7 @@ export const AI_PROVIDERS = [
     accentBg: 'bg-[#5B4FE9]',
     accentText: 'text-[#5B4FE9]',
     accentHex: '#5B4FE9',
-    openAiCompatUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    openAiCompatUrl: '/groq-proxy/openai/v1/chat/completions',
   },
   {
     id: 'openrouter',
@@ -364,7 +364,15 @@ export async function runAiProviderAnalysis({
       45000
     );
     const json = await res.json();
-    if (!res.ok) throw new Error(json?.error?.message || `${meta.name} HTTP ${res.status}`);
+    if (!res.ok) {
+      const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
+      if (res.status === 403 && (providerId === 'groq' || providerId === 'qwen')) {
+        throw new Error(
+          `Groq blocked this network IP (HTTP 403: ${msg}). Try Gemini, OpenRouter, or NVIDIA — or redeploy to Vercel / switch network.`
+        );
+      }
+      throw new Error(msg);
+    }
     const msg = json?.choices?.[0]?.message || {};
     text = msg.content || msg.reasoning_content || '';
   }
@@ -426,7 +434,15 @@ async function callSingleModelRaw({ providerId, system, user, temperature = 0.15
       40000
     );
     const json = await res.json();
-    if (!res.ok) throw new Error(json?.error?.message || `${meta.name} HTTP ${res.status}`);
+    if (!res.ok) {
+      const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
+      if (res.status === 403 && (providerId === 'groq' || providerId === 'qwen')) {
+        throw new Error(
+          `Groq blocked this network IP (HTTP 403: ${msg}). Try Gemini, OpenRouter, or NVIDIA — or redeploy to Vercel / switch network.`
+        );
+      }
+      throw new Error(msg);
+    }
     const msg = json?.choices?.[0]?.message || {};
     text = msg.content || msg.reasoning_content || '';
   }

@@ -28,6 +28,7 @@ import MotionSettings from './components/motion/MotionSettings';
 import PageTransition from './components/motion/PageTransition';
 import CosmicBackground from './components/motion/CosmicBackground';
 import { checkHealth, runMatch } from './lib/api';
+import { checkIsResumeBoolean } from './lib/aiProviders';
 import { extractTextFromFile, OCR_LANGUAGES } from './lib/ocr';
 import {
   ACCEPTED_EXTENSIONS,
@@ -318,11 +319,49 @@ export default function App() {
           engine: res.engine,
           status: 'ready',
           progress: 100,
+          resumeCheck: {
+            status: 'checking',
+            isResume: null,
+            method: '',
+            provider: '',
+            reason: 'Verifying document is a resume…',
+          },
         });
         if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
           setSidebarOpen(true);
         }
-        signalCompanion('upload', "Document ready. Let's run the check.", 4200);
+
+        // Ultra-lightweight boolean AI resume check (never blocks on failure)
+        checkIsResumeBoolean(res.text).then((verdict) => {
+          if (activeFileRef.current !== file) return;
+          const nextStatus = verdict.isResume
+            ? verdict.aiFailed
+              ? 'bypassed'
+              : 'verified'
+            : 'rejected';
+          setAttachment((prev) =>
+            prev && prev.file === file
+              ? {
+                  ...prev,
+                  resumeCheck: {
+                    status: nextStatus,
+                    ...verdict,
+                  },
+                }
+              : prev
+          );
+          if (verdict.isResume) {
+            signalCompanion('upload', "Resume verified. Ready to run.", 3800);
+          } else {
+            signalCompanion('error', "This doesn't look like a resume.", 5000);
+            notify({
+              type: 'warning',
+              title: 'NOT A RESUME?',
+              message: `${verdict.reason} Click "Analyze Anyway" to override.`,
+            });
+          }
+        });
+
         notify({
           type: 'success',
           title: 'OCR COMPLETE',
@@ -462,7 +501,7 @@ export default function App() {
     }
   };
 
-  const handleSend = async (e) => {
+  const handleSend = async (e, forceOverride = false) => {
     e?.preventDefault();
     if (analyzing) return;
 
@@ -473,6 +512,17 @@ export default function App() {
 
     if (!attachment?.text && !jdText.trim()) {
       notify({ type: 'warning', message: 'Attach a PDF, DOCX, or Image first.' });
+      return;
+    }
+
+    // Warn before sending a document flagged as NOT a resume (always overridable!)
+    if (!forceOverride && attachment?.resumeCheck?.status === 'rejected') {
+      signalCompanion('error', "Confirm or click Analyze Anyway.", 4500);
+      notify({
+        type: 'warning',
+        title: 'CONFIRM RESUME',
+        message: 'Document was flagged as non-resume. Click "Analyze Anyway" to send to backend.',
+      });
       return;
     }
 
@@ -996,6 +1046,27 @@ export default function App() {
                     <span className="truncate font-semibold text-swiss-graphite dark:text-swiss-darkInk">
                       {attachment.file.name}
                     </span>
+                    {attachment.resumeCheck?.status === 'checking' && (
+                      <span className="inline-flex shrink-0 items-center gap-1 border border-swiss-grid bg-swiss-white px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-swiss-grey dark:border-swiss-darkGrid dark:bg-swiss-darkSurface dark:text-swiss-darkGrey">
+                        <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                        Checking
+                      </span>
+                    )}
+                    {attachment.resumeCheck?.status === 'verified' && (
+                      <span className="shrink-0 border border-swiss-green/40 bg-swiss-green/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-swiss-green dark:text-[#4DD09C]">
+                        ✓ Resume
+                      </span>
+                    )}
+                    {attachment.resumeCheck?.status === 'bypassed' && (
+                      <span className="shrink-0 border border-swiss-cobalt/35 bg-swiss-cobalt/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-swiss-cobalt">
+                        Local OK
+                      </span>
+                    )}
+                    {attachment.resumeCheck?.status === 'rejected' && (
+                      <span className="shrink-0 border border-swiss-amber/50 bg-swiss-amber/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-swiss-amber dark:text-[#F0AF3A]">
+                        Not Resume?
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-[10px] tabular-nums text-swiss-grey dark:text-swiss-darkGrey">
@@ -1022,6 +1093,24 @@ export default function App() {
                       className="h-full bg-swiss-red transition-all duration-200"
                       style={{ width: `${Math.max(5, Math.min(100, attachment.progress))}%` }}
                     />
+                  </div>
+                )}
+                {attachment.resumeCheck?.status === 'rejected' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-swiss-amber/35 bg-swiss-amber/10 px-3 py-2 text-[11px]">
+                    <span className="text-swiss-graphite dark:text-swiss-darkInk">
+                      <strong className="mr-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-swiss-amber dark:text-[#F0AF3A]">
+                        Flagged:
+                      </strong>
+                      {attachment.resumeCheck.reason}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSend(null, true)}
+                      disabled={analyzing}
+                      className="border border-swiss-graphite bg-swiss-graphite px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:border-swiss-red hover:bg-swiss-red dark:border-swiss-darkInk dark:bg-swiss-darkInk dark:text-swiss-darkCanvas"
+                    >
+                      Analyze Anyway →
+                    </button>
                   </div>
                 )}
               </div>

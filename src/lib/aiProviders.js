@@ -24,21 +24,21 @@ export const AI_PROVIDERS = [
     accentBg: 'bg-[#10A37F]',
     accentText: 'text-[#10A37F]',
     accentHex: '#10A37F',
-    openAiCompatUrl: '/groq-proxy/openai/v1/chat/completions',
+    openAiCompatUrl: 'https://api.groq.com/openai/v1/chat/completions',
   },
   {
     id: 'qwen',
-    name: 'Qwen 4',
-    company: 'NVIDIA NIM · 35B',
+    name: 'Qwen 3.8',
+    company: 'Groq · 27B',
     lens: 'Tech Stack Matrix',
-    watermark: 'QWEN 4',
-    model: 'qwen/qwen4-35b-a3b',
-    envName: 'VITE_NVIDIA_API_KEY',
-    envKey: import.meta.env.VITE_NVIDIA_API_KEY || '',
+    watermark: 'QWEN 3.8',
+    model: 'qwen/qwen3.8-27b',
+    envName: 'VITE_GROQ_API_KEY',
+    envKey: import.meta.env.VITE_GROQ_API_KEY || '',
     accentBg: 'bg-[#5B4FE9]',
     accentText: 'text-[#5B4FE9]',
     accentHex: '#5B4FE9',
-    openAiCompatUrl: '/nvidia-proxy/v1/chat/completions',
+    openAiCompatUrl: 'https://api.groq.com/openai/v1/chat/completions',
   },
   {
     id: 'openrouter',
@@ -342,71 +342,31 @@ export async function runAiProviderAnalysis({
         { role: 'user', content: user },
       ],
     };
-    if (providerId === 'groq') {
+    if (providerId === 'groq' || providerId === 'qwen') {
       body.response_format = { type: 'json_object' };
     }
-    if (providerId === 'nvidia' || providerId === 'qwen') {
+    if (providerId === 'nvidia') {
       body.max_tokens = 1800;
       body.chat_template_kwargs = { enable_thinking: false };
     }
 
-    try {
-      const res = await fetchWithTimeout(
-        meta.openAiCompatUrl,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${key}`,
-            ...(meta.extraHeaders || {}),
-          },
-          body: JSON.stringify(body),
+    const res = await fetchWithTimeout(
+      meta.openAiCompatUrl,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`,
+          ...(meta.extraHeaders || {}),
         },
-        45000
-      );
-      const json = await res.json();
-      if (!res.ok) {
-        const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      const msg = json?.choices?.[0]?.message || {};
-      text = msg.content || msg.reasoning_content || '';
-    } catch (primaryErr) {
-      // Automatic fallback for GPT-OSS if Groq blocks this IP/network (HTTP 403 / Failed to fetch)
-      const orKey = String(import.meta.env.VITE_OPENROUTER_API_KEY || '').trim();
-      if (providerId === 'groq' && orKey) {
-        const fbRes = await fetchWithTimeout(
-          'https://openrouter.ai/api/v1/chat/completions',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${orKey}`,
-              'HTTP-Referer': typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173',
-              'X-Title': 'MatchForge',
-            },
-            body: JSON.stringify({
-              model: 'openrouter/free',
-              temperature: 0.25,
-              max_tokens: 1800,
-              messages: [
-                { role: 'system', content: system },
-                { role: 'user', content: user },
-              ],
-            }),
-          },
-          45000
-        );
-        const fbJson = await fbRes.json();
-        if (!fbRes.ok) {
-          throw new Error(fbJson?.error?.message || primaryErr.message);
-        }
-        const fbMsg = fbJson?.choices?.[0]?.message || {};
-        text = fbMsg.content || fbMsg.reasoning_content || '';
-      } else {
-        throw primaryErr;
-      }
-    }
+        body: JSON.stringify(body),
+      },
+      45000
+    );
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error?.message || `${meta.name} HTTP ${res.status}`);
+    const msg = json?.choices?.[0]?.message || {};
+    text = msg.content || msg.reasoning_content || '';
   }
 
   return parseJsonResponse(text);
@@ -445,10 +405,10 @@ async function callSingleModelRaw({ providerId, system, user, temperature = 0.15
         { role: 'user', content: user },
       ],
     };
-    if (providerId === 'groq') {
+    if (providerId === 'groq' || providerId === 'qwen') {
       body.response_format = { type: 'json_object' };
     }
-    if (providerId === 'nvidia' || providerId === 'qwen') {
+    if (providerId === 'nvidia') {
       body.max_tokens = 1800;
       body.chat_template_kwargs = { enable_thinking: false };
     }
@@ -466,15 +426,7 @@ async function callSingleModelRaw({ providerId, system, user, temperature = 0.15
       40000
     );
     const json = await res.json();
-    if (!res.ok) {
-      const msg = json?.error?.message || `${meta.name} HTTP ${res.status}`;
-      if (res.status === 403 && (providerId === 'groq' || providerId === 'qwen')) {
-        throw new Error(
-          `Groq blocked this network IP (HTTP 403: ${msg}). Try Gemini, OpenRouter, or NVIDIA — or redeploy to Vercel / switch network.`
-        );
-      }
-      throw new Error(msg);
-    }
+    if (!res.ok) throw new Error(json?.error?.message || `${meta.name} HTTP ${res.status}`);
     const msg = json?.choices?.[0]?.message || {};
     text = msg.content || msg.reasoning_content || '';
   }
@@ -598,4 +550,160 @@ Return ONLY valid JSON (no markdown fences) with this exact shape:
   }
 
   throw lastErr || new Error('All AI verifier models failed.');
+}
+
+/**
+ * Instant zero-network deterministic resume heuristic.
+ * Used as a guaranteed fail-open fallback whenever AI keys are missing,
+ * rate-limited, or unreachable — so valid resumes NEVER get stuck.
+ */
+export function looksLikeResumeLocal(ocrText = '') {
+  const t = String(ocrText || '').toLowerCase();
+  if (t.trim().length < 80) {
+    return { isResume: false, reason: 'Document has too little text to be a resume.' };
+  }
+  const sectionHits = [
+    /\b(education|academic|university|college|b\.?tech|b\.?sc|m\.?sc|bachelor|master|cgpa|gpa)\b/,
+    /\b(experience|employment|internship|intern|work history|developer|engineer|analyst)\b/,
+    /\b(skills|technical skills|technologies|frameworks|languages|tools)\b/,
+    /\b(projects?|portfolio|github|open source|achievements?|certifications?)\b/,
+    /\b(summary|objective|profile|about me)\b/,
+  ].filter((re) => re.test(t)).length;
+
+  const hasContact =
+    /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(t) ||
+    /\+?\d[\d\s\-()]{8,}\d/.test(t) ||
+    /\b(linkedin\.com|github\.com)\b/i.test(t);
+
+  const isResume = sectionHits >= 2 || (sectionHits >= 1 && hasContact);
+  return {
+    isResume,
+    reason: isResume
+      ? 'Matched resume structure & keywords (local fallback).'
+      : 'Missing typical resume sections (Education, Experience, Skills, Contact).',
+  };
+}
+
+/**
+ * Ultra-lightweight boolean resume detector (~250 tokens, strict 6s timeout).
+ * Calls the fastest free AI provider to return ONLY {"is_resume": true | false}.
+ * Always fails open to local deterministic check so backend analysis NEVER blocks.
+ */
+export async function checkIsResumeBoolean(ocrText = '') {
+  const snippet = String(ocrText || '').trim().slice(0, 1400);
+  if (snippet.length < 40) {
+    return {
+      isResume: false,
+      method: 'local',
+      provider: 'Local Check',
+      reason: 'Document text is empty or too short.',
+      aiFailed: false,
+    };
+  }
+
+  const system = 'Return ONLY valid JSON: {"is_resume":true} or {"is_resume":false}. No extra text.';
+  const user = `Is this text from a resume/CV? Reply strictly {"is_resume":true} or {"is_resume":false}.\n\n${snippet}`;
+
+  // Fastest & highest free-tier quota order
+  const order = ['qwen', 'groq', 'gemini', 'nvidia'].filter((id) => {
+    const p = AI_PROVIDERS.find((x) => x.id === id);
+    return p && String(p.envKey || '').trim().length > 0;
+  });
+
+  for (const id of order) {
+    const meta = AI_PROVIDERS.find((p) => p.id === id);
+    const key = String(meta.envKey || '').trim();
+    try {
+      let rawText = '';
+      if (id === 'gemini') {
+        const res = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/${meta.model}:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: system }] },
+              contents: [{ parts: [{ text: user }] }],
+              generationConfig: {
+                temperature: 0,
+                maxOutputTokens: 24,
+                responseMimeType: 'application/json',
+              },
+            }),
+          },
+          6000
+        );
+        if (!res.ok) continue;
+        const json = await res.json();
+        rawText = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+      } else {
+        const body = {
+          model: meta.model,
+          temperature: 0,
+          max_tokens: 24,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        };
+        if (id === 'qwen' || id === 'groq') {
+          body.response_format = { type: 'json_object' };
+        }
+        if (id === 'nvidia') {
+          body.chat_template_kwargs = { enable_thinking: false };
+        }
+        const res = await fetchWithTimeout(
+          meta.openAiCompatUrl,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${key}`,
+              ...(meta.extraHeaders || {}),
+            },
+            body: JSON.stringify(body),
+          },
+          6000
+        );
+        if (!res.ok) continue;
+        const json = await res.json();
+        const msg = json?.choices?.[0]?.message || {};
+        rawText = msg.content || msg.reasoning_content || '';
+      }
+
+      const lower = String(rawText || '').toLowerCase();
+      let isResume = null;
+      try {
+        const parsed = parseJsonResponse(rawText);
+        if (typeof parsed.is_resume === 'boolean') isResume = parsed.is_resume;
+      } catch {
+        if (/\btrue\b/.test(lower) && !/\bfalse\b/.test(lower)) isResume = true;
+        else if (/\bfalse\b/.test(lower) && !/\btrue\b/.test(lower)) isResume = false;
+      }
+
+      if (typeof isResume === 'boolean') {
+        return {
+          isResume,
+          method: 'ai',
+          provider: meta.name,
+          reason: isResume
+            ? `Confirmed as a resume by ${meta.name}.`
+            : `${meta.name} detected this may not be a resume or CV.`,
+          aiFailed: false,
+        };
+      }
+    } catch {
+      // Try next fast provider seamlessly
+    }
+  }
+
+  // Guaranteed fail-open local fallback (never blocks valid resumes!)
+  const local = looksLikeResumeLocal(ocrText);
+  return {
+    isResume: local.isResume,
+    method: 'local',
+    provider: 'Local Check',
+    reason: local.reason,
+    aiFailed: order.length > 0,
+  };
 }

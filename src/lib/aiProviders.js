@@ -685,10 +685,10 @@ export async function checkIsResumeBoolean(ocrText = '') {
         return {
           isResume,
           method: 'ai',
-          provider: meta.name,
+          provider: 'Document Check',
           reason: isResume
-            ? `Confirmed as a resume by ${meta.name}.`
-            : `${meta.name} detected this may not be a resume or CV.`,
+            ? 'Confirmed as a resume.'
+            : 'This document does not appear to be a resume or CV.',
           aiFailed: false,
         };
       }

@@ -13,7 +13,7 @@ export default function Toast({ toasts = [], onDismiss }) {
 
   return (
     <div
-      className="no-print fixed bottom-24 right-4 z-50 flex w-full max-w-xs flex-col gap-2 sm:bottom-5 sm:right-5"
+      className="no-print fixed bottom-[156px] right-4 z-50 flex w-[calc(100vw-2rem)] max-w-xs flex-col gap-2 sm:bottom-[116px] sm:right-6"
       aria-live="polite"
     >
       {toasts.map((toast) => {

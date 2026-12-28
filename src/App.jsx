@@ -28,7 +28,11 @@ import MotionSettings from './components/motion/MotionSettings';
 import PageTransition from './components/motion/PageTransition';
 import CosmicBackground from './components/motion/CosmicBackground';
 import { checkHealth, runMatch } from './lib/api';
-import { checkIsResumeBoolean } from './lib/aiProviders';
+import {
+  checkIsResumeBoolean,
+  looksLikeResumeLocal,
+  replyToGeneralChat,
+} from './lib/aiProviders';
 import { extractTextFromFile, OCR_LANGUAGES } from './lib/ocr';
 import {
   ACCEPTED_EXTENSIONS,
@@ -526,8 +530,51 @@ export default function App() {
       return;
     }
 
-    const resumeText = attachment?.text || jdText.trim();
-    const jd = attachment?.text ? jdText.trim() : '';
+    const trimmedText = jdText.trim();
+
+    // If user typed a message/greeting/question/gibberish WITHOUT attaching a file,
+    // check whether it actually looks like a pasted resume. If not, answer conversationally!
+    if (!attachment?.text && trimmedText) {
+      const looksLikeResume =
+        trimmedText.length >= 180 && looksLikeResumeLocal(trimmedText).isResume;
+
+      if (!looksLikeResume) {
+        const userMsgId = `u_${Date.now()}`;
+        const replyMsgId = `c_${Date.now() + 1}`;
+        setJdText('');
+        setMessages((prev) => [
+          ...prev,
+          { id: userMsgId, role: 'user_chat', text: trimmedText },
+          { id: replyMsgId, role: 'chat_reply', text: '', loading: true },
+        ]);
+        signalCompanion('ai_insights', 'Thinking…');
+
+        try {
+          const reply = await replyToGeneralChat(trimmedText);
+          setMessages((prev) =>
+            prev.map((m) => (m.id === replyMsgId ? { ...m, text: reply, loading: false } : m))
+          );
+          signalCompanion('idle', '', 0);
+        } catch {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === replyMsgId
+                ? {
+                    ...m,
+                    text: 'Attach a PDF, DOCX, or image resume to analyze it, or ask me a question about ATS and resumes.',
+                    loading: false,
+                  }
+                : m
+            )
+          );
+          signalCompanion('idle', '', 0);
+        }
+        return;
+      }
+    }
+
+    const resumeText = attachment?.text || trimmedText;
+    const jd = attachment?.text ? trimmedText : '';
     const fileName = attachment?.file?.name || 'Pasted Resume';
     const fileType = attachment?.category || 'text';
     const role = targetRole.trim();
@@ -945,7 +992,37 @@ export default function App() {
             ) : (
               <>
                 {messages.map((msg) =>
-                  msg.role === 'user' ? (
+                  msg.role === 'user_chat' ? (
+                    <div key={msg.id} className="grid grid-cols-1 md:grid-cols-12">
+                      <div className="sw-tint border-l-[3px] border-l-swiss-graphite p-4 dark:border-l-swiss-darkInk md:col-span-7 md:col-start-6">
+                        <span className="sw-label">Message</span>
+                        <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-swiss-graphite dark:text-swiss-darkInk">
+                          {msg.text}
+                        </p>
+                      </div>
+                    </div>
+                  ) : msg.role === 'chat_reply' ? (
+                    <div key={msg.id} className="animate-swiss-enter grid grid-cols-1 md:grid-cols-12">
+                      <div className="sw-surface border-l-[3px] border-l-swiss-red p-4 sm:p-5 md:col-span-8">
+                        <div className="mb-2 flex items-center gap-2">
+                          <MatchForgeLogo size={18} className="shrink-0" />
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-swiss-graphite dark:text-swiss-darkInk">
+                            MatchForge Assistant
+                          </span>
+                        </div>
+                        {msg.loading ? (
+                          <div className="flex items-center gap-2 text-xs text-swiss-grey dark:text-swiss-darkGrey">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-swiss-red" />
+                            <span>Thinking…</span>
+                          </div>
+                        ) : (
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-swiss-graphite dark:text-swiss-darkInk">
+                            {msg.text}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ) : msg.role === 'user' ? (
                     <div key={msg.id} className="grid grid-cols-1 md:grid-cols-12">
                       <div className="sw-tint border-l-[3px] border-l-swiss-graphite p-4 dark:border-l-swiss-darkInk md:col-span-8 md:col-start-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">

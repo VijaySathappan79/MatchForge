@@ -707,3 +707,111 @@ export async function checkIsResumeBoolean(ocrText = '') {
     aiFailed: order.length > 0,
   };
 }
+
+function localGeneralReply(userMessage = '') {
+  const t = String(userMessage || '').trim().toLowerCase();
+  if (/^(hi|hello|hey|yo|hola|sup|namaste|good\s*(morning|afternoon|evening))\b/.test(t)) {
+    return "Hello! I'm MatchForge. Upload a resume (PDF, DOCX, or image/screenshot) to get an instant ATS score, seven-axis breakdown, role matches, and AI insights — or ask me anything about resumes and ATS.";
+  }
+  if (/how (does )?(this|matchforge|it) work|what (is|can) (this|matchforge|you)|help\b/.test(t)) {
+    return 'Attach a resume (.pdf, .docx, .png, .jpg, .webp) or paste Ctrl+V a screenshot. MatchForge extracts the text with OCR, checks that it is a resume, scores it across 7 ATS dimensions, recommends best-fit roles, and gives you 5 AI insight lenses plus an AI ATS Verifier.';
+  }
+  if (/\bats\b/.test(t)) {
+    return 'An ATS (Applicant Tracking System) parses resumes into structured fields and ranks them on formatting cleanliness, standard headings, contact info, keyword/skill coverage, and measurable impact signals. Upload your resume to see how well it parses.';
+  }
+  if (t.length <= 5 || /^[^a-zA-Z0-9]+$/.test(t) || !/[aeiouy]/i.test(t)) {
+    return "Looks like random text or a typo! Type a question about resumes/ATS, or attach a PDF, DOCX, or image resume to start an evaluation.";
+  }
+  return "I'm ready to help! You can ask me anything about resumes, ATS scores, or how MatchForge works — or attach a PDF, DOCX, or image resume to run a full analysis.";
+}
+
+/**
+ * Lightweight conversational reply handler for greetings, questions about MatchForge/ATS,
+ * off-topic chat, or nonsense input (when no resume file is attached).
+ * Falls back cleanly to a smart local reply if all AI APIs are unavailable.
+ */
+export async function replyToGeneralChat(userMessage = '') {
+  const text = String(userMessage || '').trim().slice(0, 1200);
+  if (!text) {
+    return localGeneralReply('');
+  }
+
+  const system =
+    'You are MatchForge Assistant, a crisp, friendly, helpful AI inside a Swiss Modernist ATS resume & document analyzer called MatchForge. ' +
+    'Capabilities: OCR extraction for PDF/DOCX/PNG/JPG/WEBP (including Ctrl+V screenshots), 7-axis ATS scoring, Resume Overview review checklist, Role recommendations, AI ATS Verifier, and 5 distinct AI insight lenses. ' +
+    'Reply naturally in 1–3 short, clear sentences. ' +
+    'If the user says hello/hi, greet warmly and briefly mention they can upload a resume or ask a question. ' +
+    'If the user asks how MatchForge works or an ATS/resume/career question, answer accurately and concisely. ' +
+    'If the user types gibberish, nonsense, or random unrelated chat, respond lightly and politely while guiding them to ask a question or upload a resume.';
+
+  const order = ['qwen', 'groq', 'gemini', 'nvidia'].filter((id) => {
+    const p = AI_PROVIDERS.find((x) => x.id === id);
+    return p && String(p.envKey || '').trim().length > 0;
+  });
+
+  for (const id of order) {
+    const meta = AI_PROVIDERS.find((p) => p.id === id);
+    const key = String(meta.envKey || '').trim();
+    try {
+      let reply = '';
+      if (id === 'gemini') {
+        const res = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/${meta.model}:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: system }] },
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                temperature: 0.45,
+                maxOutputTokens: 220,
+              },
+            }),
+          },
+          10000
+        );
+        if (!res.ok) continue;
+        const json = await res.json();
+        reply = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+      } else {
+        const body = {
+          model: meta.model,
+          temperature: 0.45,
+          max_tokens: 220,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: text },
+          ],
+        };
+        if (id === 'nvidia') {
+          body.chat_template_kwargs = { enable_thinking: false };
+        }
+        const res = await fetchWithTimeout(
+          meta.openAiCompatUrl,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${key}`,
+              ...(meta.extraHeaders || {}),
+            },
+            body: JSON.stringify(body),
+          },
+          10000
+        );
+        if (!res.ok) continue;
+        const json = await res.json();
+        const msg = json?.choices?.[0]?.message || {};
+        reply = msg.content || msg.reasoning_content || '';
+      }
+
+      const cleaned = String(reply || '').trim();
+      if (cleaned) return cleaned;
+    } catch {
+      // Try next fast provider seamlessly
+    }
+  }
+
+  return localGeneralReply(text);
+}
